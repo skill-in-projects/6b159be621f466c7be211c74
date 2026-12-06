@@ -32,6 +32,7 @@ function Home() {
     { to: '/candles', icon: '🕎', label: 'מדליקים נרות', color: '#f59e0b' },
     { to: '/dreidel', icon: '🪀', label: 'סביבון', color: '#3b82f6' },
     { to: '/story', icon: '🫙', label: 'הסיפור של חנוכה', color: '#10b981' },
+    { to: '/donut', icon: '🍩', label: 'מצא את הסופגניה', color: '#ec4899' },
   ]
   return (
     <main className="shell home">
@@ -165,6 +166,35 @@ function Story() {
   )
 }
 
+function Donut() {
+  const [hidden, setHidden] = useState(() => Math.floor(Math.random() * 3))
+  const [open, setOpen] = useState([])
+  const found = open.includes(hidden)
+  const tap = (i) => {
+    if (found || open.includes(i)) return
+    setOpen([...open, i])
+    speak(i === hidden ? 'מצאת! סופגניה! מה טעים' : 'אין כאן. נסו עוד פעם')
+  }
+  const again = () => {
+    setHidden(Math.floor(Math.random() * 3))
+    setOpen([])
+  }
+  return (
+    <Shell title="מצא את הסופגניה">
+      <p className="hint">{found ? '🎉 מצאתם! 🎉' : 'איפה הסופגניה? 👆'}</p>
+      <div className="plates">
+        {[0, 1, 2].map((i) => (
+          <button key={i} className={`plate ${open.includes(i) ? 'open' : ''}`} onClick={() => tap(i)} aria-label="כיסוי">
+            <span className="plate-item">{open.includes(i) ? (i === hidden ? '🍩' : '💨') : '🫕'}</span>
+          </button>
+        ))}
+      </div>
+      {found && <button className="again" onClick={again}>🔄 שוב</button>}
+      <p className="why">בחנוכה אוכלים סופגניות, כי מטגנים אותן בשמן – כמו בנס!</p>
+    </Shell>
+  )
+}
+
 export default function App() {
   return (
     <HashRouter>
@@ -173,7 +203,8 @@ export default function App() {
         <Route path="/candles" element={<Candles />} />
         <Route path="/dreidel" element={<Dreidel />} />
         <Route path="/story" element={<Story />} />
-        <Route path="*" element={<Home />} />
+        <Route path="/donut" element={<Donut />} />
+        <Route path="*"element={<Home />} />
       </Routes>
     </HashRouter>
   )
